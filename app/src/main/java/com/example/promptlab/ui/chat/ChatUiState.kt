@@ -4,6 +4,10 @@ data class ChatUiState(
     val prompt: String = "",
     val submittedPrompt: String = "",
     val tokenCount: Int? = null,
+    val ttftMs: Long? = null,
+    val totalMs: Long? = null,
+    val isStreaming: Boolean = false,
+    val isStopped: Boolean = false,
     val result: ChatResult = ChatResult.Idle
 )
 

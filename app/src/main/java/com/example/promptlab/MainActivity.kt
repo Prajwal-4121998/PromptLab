@@ -34,7 +34,9 @@ class MainActivity : ComponentActivity() {
                     ChatScreen(
                         state = state,
                         onPromptChange = viewModel::onPromptChange,
-                        onSend = viewModel::send
+                        onSend = viewModel::send,
+                        onStop = viewModel::cancel,
+                        onSuggestionClick = viewModel::onSuggestionClick
                     )
                 }
             }
