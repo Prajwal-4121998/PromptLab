@@ -1,3 +1,33 @@
 <resources>
     <string name="app_name">Prompt Lab</string>
+
+    <string name="sampler_title">Sampling playground</string>
+    <string name="sampler_back">Back</string>
+    <string name="sampler_badge_no_ai">No AI call</string>
+
+    <string name="sampler_label_prompt">PROMPT</string>
+    <string name="sampler_prompt_sentence">The best thing about Android is that it’s</string>
+    <string name="sampler_prompt_description">The best thing about Android is that it’s blank</string>
+    <string name="sampler_prompt_hint">Each word has a score. The sliders decide which words can win.</string>
+
+    <string name="sampler_label_parameters">PARAMETERS</string>
+    <string name="sampler_reset">Reset</string>
+    <string name="sampler_temperature">Temperature</string>
+    <string name="sampler_temperature_hint">Low is predictable. High is varied.</string>
+    <string name="sampler_top_k">Top-K</string>
+    <string name="sampler_top_k_hint">Keep only the best K words.</string>
+    <string name="sampler_top_p">Top-P</string>
+    <string name="sampler_top_p_hint">Keep words until their chances add up to P.</string>
+
+    <string name="sampler_chances_title">Next word chances</string>
+    <string name="sampler_cut">cut</string>
+    <string name="sampler_kept_summary">Kept: %1$d of %2$d words</string>
+
+    <string name="sampler_pick_button">Pick %1$d words</string>
+    <string name="sampler_pick_empty">Press the button to draw %1$d words.</string>
+    <string name="sampler_clear">Clear</string>
+    <plurals name="sampler_different_words">
+        <item quantity="one">%1$d different word in %2$d picks</item>
+        <item quantity="other">%1$d different words in %2$d picks</item>
+    </plurals>
 </resources>

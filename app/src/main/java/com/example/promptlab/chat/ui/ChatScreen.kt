@@ -1,4 +1,4 @@
-package com.example.promptlab.ui.chat
+package com.example.promptlab.chat.ui
 
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode

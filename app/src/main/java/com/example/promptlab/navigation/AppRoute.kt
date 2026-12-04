@@ -1,0 +1,18 @@
+package com.example.promptlab.navigation
+
+import androidx.navigation3.runtime.NavKey
+import kotlinx.serialization.Serializable
+
+/**
+ * Every screen in the app.
+ * Serializable, so the back stack survives rotation and process death.
+ */
+@Serializable
+sealed interface AppRoute : NavKey {
+
+    @Serializable
+    data object Chat : AppRoute
+
+    @Serializable
+    data object Sampler : AppRoute
+}

@@ -1,4 +1,4 @@
-package com.example.promptlab.ui.chat
+package com.example.promptlab.chat.ui
 
 import android.util.Log
 import androidx.lifecycle.ViewModel

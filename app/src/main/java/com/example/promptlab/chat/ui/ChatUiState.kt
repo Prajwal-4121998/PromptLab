@@ -1,4 +1,4 @@
-package com.example.promptlab.ui.chat
+package com.example.promptlab.chat.ui
 
 data class ChatUiState(
     val prompt: String = "",
