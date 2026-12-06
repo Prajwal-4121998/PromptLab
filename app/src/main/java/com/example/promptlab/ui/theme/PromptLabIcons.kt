@@ -40,3 +40,38 @@ val ErrorIcon: ImageVector by lazy {
         "M11,15h2v2h-2zM11,7h2v6h-2zM11.99,2C6.47,2 2,6.48 2,12s4.47,10 9.99,10C17.52,22 22,17.52 22,12S17.52,2 11.99,2zM12,20c-4.42,0 -8,-3.58 -8,-8s3.58,-8 8,-8 8,3.58 8,8 -3.58,8 -8,8z"
     )
 }
+
+val CheckIcon: ImageVector by lazy {
+    icon(
+        "Check",
+        "M9,16.17L4.83,12l-1.42,1.41L9,19 21,7l-1.41-1.41z"
+    )
+}
+
+val ArrowForwardIcon: ImageVector by lazy {
+    icon(
+        "ArrowForward",
+        "M12,4l-1.41,1.41L16.17,11H4v2h12.17l-5.58,5.59L12,20l8,-8z"
+    )
+}
+
+val MenuIcon: ImageVector by lazy {
+    icon(
+        "Menu",
+        "M3,18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"
+    )
+}
+
+val PlusIcon: ImageVector by lazy {
+    icon(
+        "Plus",
+        "M19,13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"
+    )
+}
+
+val MicIcon: ImageVector by lazy {
+    icon(
+        "Mic",
+        "M12,14c1.66,0 3,-1.34 3,-3V5c0,-1.66 -1.34,-3 -3,-3S9,3.34 9,5v6c0,1.66 1.34,3 3,3zM17,11c0,2.76 -2.24,5 -5,5s-5,-2.24 -5,-5H5c0,3.53 2.61,6.43 6,6.92V21h2v-3.08c3.39,-0.49 6,-3.39 6,-6.92h-2z"
+    )
+}

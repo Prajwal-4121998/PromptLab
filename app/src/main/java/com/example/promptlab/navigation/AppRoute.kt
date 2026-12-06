@@ -15,4 +15,11 @@ sealed interface AppRoute : NavKey {
 
     @Serializable
     data object Sampler : AppRoute
+
+    @Serializable
+    data object Roast : AppRoute
+
+    @Serializable
+    data object Interview : AppRoute
 }
+

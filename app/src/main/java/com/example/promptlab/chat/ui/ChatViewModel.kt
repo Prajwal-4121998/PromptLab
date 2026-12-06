@@ -17,9 +17,10 @@ import kotlin.time.TimeSource
 
 class ChatViewModel : ViewModel() {
 
-    private val model = Firebase.ai(backend = GenerativeBackend.googleAI())
-//        .generativeModel("gemini-3.8-flash")
-        .generativeModel("gemini-3.5-flash-lite")
+    private val model by lazy {
+        Firebase.ai(backend = GenerativeBackend.googleAI())
+            .generativeModel("gemini-3.5-flash-lite")
+    }
 
     private val _uiState = MutableStateFlow(ChatUiState())
     val uiState: StateFlow<ChatUiState> = _uiState.asStateFlow()
@@ -132,5 +133,10 @@ class ChatViewModel : ViewModel() {
 
     fun cancel() {
         streamJob?.cancel()
+    }
+
+    fun newChat() {
+        cancel()
+        _uiState.update { ChatUiState() }
     }
 }

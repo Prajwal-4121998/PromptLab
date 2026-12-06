@@ -30,4 +30,62 @@
         <item quantity="one">%1$d different word in %2$d picks</item>
         <item quantity="other">%1$d different words in %2$d picks</item>
     </plurals>
+
+    <!-- Roast -->
+    <string name="roast_title">Roast my code</string>
+    <string name="roast_back">Back</string>
+    <string name="roast_label_snippet">Kotlin snippet</string>
+    <string name="roast_code_counter">%1$d / %2$d</string>
+    <string name="roast_code_placeholder">Paste your Kotlin here...</string>
+    <string name="roast_code_field_desc">Paste your Kotlin here</string>
+    <string name="roast_style_label">Reviewer style</string>
+    <string name="roast_style_plain">Plain</string>
+    <string name="roast_style_persona">Persona</string>
+    <string name="roast_style_examples">Persona + examples</string>
+    <string name="roast_button_roast">Roast me</string>
+    <string name="roast_button_stop">Stop</string>
+    <string name="roast_error_title">Could not roast this one</string>
+    <string name="roast_error_body">Something went wrong. Check your connection and try again.</string>
+    <string name="roast_error_retry">Try again</string>
+    <string name="roast_again">Roast again</string>
+    <string name="roast_card_fix_label">Fix</string>
+    <string name="roast_card_footer">Roasted by my own AI app · #31DaysOfAndroidAI</string>
+    <string name="roast_score_desc">Score: %1$d out of 10</string>
+    <string name="roast_plain_label">Plain reply</string>
+
+    <!-- Mock Interviewer -->
+    <string name="interview_title">Mock interviewer</string>
+    <string name="interview_back">Back to PromptLab</string>
+    <string name="interview_setup_heading">Ready for your interview?</string>
+    <string name="interview_setup_subheading">Pick your topics and experience level for a 5-question Android session.</string>
+    <string name="interview_label_topics">TOPICS</string>
+    <string name="interview_label_level">LEVEL</string>
+    <string name="interview_start_button">Start interview</string>
+    <string name="interview_question_count">Question %1$d of %2$d</string>
+    <string name="interview_meter_tokens_cost">%1$s tokens · $%2$s</string>
+    <string name="interview_role_interviewer">Interviewer</string>
+    <string name="interview_role_user">You</string>
+    <string name="interview_thinking">Interviewer is thinking…</string>
+    <string name="interview_preparing_scorecard">Preparing your scorecard…</string>
+    <string name="interview_answer_placeholder">Type your answer...</string>
+    <string name="interview_send_answer">Send answer</string>
+    <string name="interview_scorecard_title">Interview scorecard</string>
+    <string name="interview_final_score">FINAL SCORE</string>
+    <string name="interview_label_strongest">Strongest answer</string>
+    <string name="interview_label_weakest">Weakest answer</string>
+    <string name="interview_label_study_next">Study next</string>
+    <string name="interview_label_full_memory">Full memory</string>
+    <string name="interview_label_last_3">Last 3 turns</string>
+    <string name="interview_context_comparison">CONTEXT COMPARISON</string>
+    <string name="interview_new_interview">New interview</string>
+    <string name="interview_error_network">Network error. Check your connection and try again.</string>
+    <string name="interview_error_empty">Received an empty reply. Please try again.</string>
+    <string name="interview_error_unknown">Something went wrong: %1$s</string>
+    <string name="interview_error_default">Something went wrong. Check your connection and try again.</string>
+    <string name="interview_retry">Retry</string>
+    <string name="interview_plain_reply">Plain reply</string>
+    <string name="drawer_new_chat">New chat</string>
+    <string name="drawer_tools">Tools</string>
+    <string name="drawer_footer">PromptLab · 31 Days of Android AI</string>
+    <string name="drawer_menu_content_desc">Open navigation menu</string>
 </resources>

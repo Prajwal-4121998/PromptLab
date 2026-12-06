@@ -14,6 +14,8 @@ import androidx.compose.ui.unit.sp
 val IndigoAccent = Color(0xFF5B5FE8)
 val VioletAccent = Color(0xFF8B5CF6)
 val ErrorTint = Color(0xFF2A161B)
+val EmeraldGreen = Color(0xFF34D399)
+val AmberYellow = Color(0xFFFBBF24)
 
 val AccentGradient = Brush.linearGradient(listOf(IndigoAccent, VioletAccent))
 
