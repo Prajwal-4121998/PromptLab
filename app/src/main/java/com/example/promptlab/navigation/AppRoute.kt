@@ -21,5 +21,8 @@ sealed interface AppRoute : NavKey {
 
     @Serializable
     data object Interview : AppRoute
+
+    @Serializable
+    data object Quiz : AppRoute
 }
 

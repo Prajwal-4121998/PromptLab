@@ -57,9 +57,11 @@ import com.example.promptlab.ui.theme.AccentGradient
 import com.example.promptlab.ui.theme.FlameIcon
 import com.example.promptlab.ui.theme.MicIcon
 import com.example.promptlab.ui.theme.PlusIcon
+import com.example.promptlab.ui.theme.QuizDrawerIcon
 import com.example.promptlab.ui.theme.SparkIcon
 import com.example.promptlab.ui.theme.TokenTextStyle
 import com.example.promptlab.ui.theme.TuneIcon
+import com.example.promptlab.quiz.ui.QuizRoute
 import kotlinx.coroutines.launch
 
 /** The one place that knows every screen. Features do not know each other. */
@@ -222,6 +224,12 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                                 isSelected = currentRoute == AppRoute.Interview,
                                 onClick = { closeDrawerAndNavigate(AppRoute.Interview) }
                             )
+                            DrawerToolRow(
+                                icon = QuizDrawerIcon,
+                                label = stringResource(R.string.quiz_title),
+                                isSelected = currentRoute == AppRoute.Quiz,
+                                onClick = { closeDrawerAndNavigate(AppRoute.Quiz) }
+                            )
                         }
                     }
 
@@ -259,6 +267,9 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                 }
                 entry<AppRoute.Interview> {
                     InterviewEntry(onBack = ::navigateUp)
+                }
+                entry<AppRoute.Quiz> {
+                    QuizEntry(onBack = ::navigateUp)
                 }
             },
         )
@@ -339,3 +350,9 @@ private fun SamplerEntry(onBack: () -> Unit) {
         onBack = onBack,
     )
 }
+
+@Composable
+private fun QuizEntry(onBack: () -> Unit) {
+    QuizRoute(onBack = onBack)
+}
+

@@ -27,7 +27,7 @@
 - Check portrait, landscape, small phone, 200% font scale, dark and light.
 - 48dp touch targets, contentDescription on icons, readable contrast.
 - A second tap on Send or Retry while loading does nothing.
-- Chat-style screens (message list and input box): also follow docs/ui-chat-rules.md.
+- Chat-style screens (message list and input box): also follow docs/day-05/ui-chat-rules.md.
 - Do not edit other features unless the task says so.
 
 ## Do not
