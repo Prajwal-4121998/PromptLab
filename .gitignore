@@ -25,3 +25,4 @@ app/google-services.json
 
 # Release output
 /app/release
+.idea/appInsightsSettings.xml
