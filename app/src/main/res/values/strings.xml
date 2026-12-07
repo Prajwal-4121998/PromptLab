@@ -57,7 +57,7 @@
     <string name="interview_title">Mock interviewer</string>
     <string name="interview_back">Back to PromptLab</string>
     <string name="interview_setup_heading">Ready for your interview?</string>
-    <string name="interview_setup_subheading">Pick your topics and experience level for a 5-question Android session.</string>
+    <string name="interview_setup_subheading">Pick your topic and experience level for a 5-question Android session.</string>
     <string name="interview_label_topics">TOPICS</string>
     <string name="interview_label_level">LEVEL</string>
     <string name="interview_start_button">Start interview</string>

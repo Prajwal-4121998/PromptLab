@@ -30,7 +30,7 @@ data class QuizRound(
         get() = when {
             isWon -> questions.size
             isGameOver && reason == GameEndReason.Wrong -> currentIndex
-            isGameOver && reason == GameEndReason.Left -> currentIndex
+            isGameOver && reason == GameEndReason.Left -> if (isRevealed && pickedAnswer == currentQuestion?.answer) currentIndex + 1 else currentIndex
             isRevealed && pickedAnswer == currentQuestion?.answer -> currentIndex + 1
             else -> currentIndex
         }

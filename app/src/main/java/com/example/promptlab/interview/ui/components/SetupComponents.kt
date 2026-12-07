@@ -228,7 +228,7 @@ fun SetupScreen(
                             .heightIn(min = 48.dp)
                             .clip(CircleShape)
 
-                        Box(
+                        Row(
                             modifier = if (isSelected) {
                                 btnModifier.background(AccentGradient)
                             } else {
@@ -247,8 +247,18 @@ fun SetupScreen(
                                     onClick = { onEvent(InterviewEvent.LevelChanged(level)) },
                                 )
                                 .padding(horizontal = 12.dp, vertical = 10.dp),
-                            contentAlignment = Alignment.Center,
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.Center,
                         ) {
+                            if (isSelected) {
+                                Icon(
+                                    imageVector = CheckIcon,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onPrimary,
+                                    modifier = Modifier.size(16.dp),
+                                )
+                                Spacer(Modifier.width(4.dp))
+                            }
                             Text(
                                 text = level,
                                 style = MaterialTheme.typography.labelMedium,

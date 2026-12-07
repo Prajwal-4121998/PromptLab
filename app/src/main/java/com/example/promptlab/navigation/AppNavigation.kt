@@ -236,7 +236,7 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                     // Footer
                     Text(
                         text = stringResource(R.string.drawer_footer),
-                        style = TokenTextStyle,
+                        style = TokenTextStyle.copy(fontSize = 11.sp),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = 4.dp)
                     )

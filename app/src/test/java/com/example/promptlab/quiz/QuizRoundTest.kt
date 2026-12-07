@@ -106,4 +106,15 @@ class QuizRoundTest {
         round = round.pickAnswer(2)
         assertEquals(pickedBefore, round.pickedAnswer)
     }
+
+    @Test
+    fun revealedRightThenLeft_countsAsCorrect() {
+        var round = QuizRound(questions)
+        round = round.pickAnswer(0).nextQuestion()
+        round = round.pickAnswer(0).nextQuestion()
+        round = round.pickAnswer(0)
+        round = round.leaveGame()
+        assertEquals(3, round.correctCount)
+        assertEquals("₹5,000", round.wonAmount)
+    }
 }
