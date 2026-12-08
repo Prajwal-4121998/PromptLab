@@ -2,6 +2,8 @@ package com.example.promptlab.roast.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.promptlab.core.ai.AiError
+import com.example.promptlab.core.ai.toAiError
 import com.example.promptlab.roast.domain.RoastParser
 import com.example.promptlab.roast.domain.RoastSource
 import com.example.promptlab.roast.domain.Style
@@ -69,14 +71,15 @@ class RoastViewModel(
                     _uiState.update { it.copy(result = RoastResult.Streaming(text.toString())) }
                 }
                 if (text.isBlank()) {
-                    _uiState.update { it.copy(result = RoastResult.Error(null)) }
+                    _uiState.update { it.copy(result = RoastResult.Error(AiError.Unknown)) }
                 } else {
                     finish(style, code, text.toString(), wasStopped = false)
                 }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                _uiState.update { it.copy(result = RoastResult.Error(e.message)) }
+                val aiError = e.toAiError()
+                _uiState.update { it.copy(result = RoastResult.Error(aiError)) }
             }
         }
     }

@@ -1,6 +1,8 @@
 package com.example.promptlab.roast.ui
 
 import com.example.promptlab.MainDispatcherRule
+import com.example.promptlab.core.ai.AiError
+import com.example.promptlab.core.ai.AiErrorKind
 import com.example.promptlab.roast.domain.RoastSource
 import com.example.promptlab.roast.domain.Style
 import kotlinx.coroutines.channels.Channel
@@ -157,7 +159,7 @@ class RoastViewModelTest {
         runCurrent()
 
         val state = vm.uiState.value
-        assertEquals(RoastResult.Error("boom"), state.result)
+        assertEquals(RoastResult.Error(AiError.Unknown), state.result)
         assertEquals("val a = 1", state.code)
     }
 
@@ -169,7 +171,7 @@ class RoastViewModelTest {
         runCurrent()
 
         val error = vm.uiState.value.result as RoastResult.Error
-        assertNull(error.message)
+        assertEquals(AiErrorKind.Unknown, error.error.kind)
     }
 
     @Test

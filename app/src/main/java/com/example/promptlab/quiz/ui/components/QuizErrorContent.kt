@@ -31,16 +31,21 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.promptlab.R
+import com.example.promptlab.core.ai.AiError
+import com.example.promptlab.core.ui.toLocalizedString
 import com.example.promptlab.ui.theme.AccentGradient
 import com.example.promptlab.ui.theme.ErrorIcon
 
 @Composable
 fun QuizErrorContent(
-    errorMessage: String,
+    error: AiError?,
     onRetry: () -> Unit,
     onChangeTopic: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val errorMessage = error?.toLocalizedString() ?: stringResource(R.string.quiz_error_default)
+    val showRetry = error?.showRetry ?: true
+
     Box(
         modifier = modifier
             .fillMaxSize()
@@ -81,7 +86,7 @@ fun QuizErrorContent(
                 }
 
                 Text(
-                    text = errorMessage.ifBlank { stringResource(R.string.quiz_error_default) },
+                    text = errorMessage,
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurface,
                     textAlign = TextAlign.Center,
@@ -91,27 +96,29 @@ fun QuizErrorContent(
                     modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    val retryInteraction = remember { MutableInteractionSource() }
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = 48.dp)
-                            .clip(CircleShape)
-                            .background(AccentGradient)
-                            .clickable(
-                                interactionSource = retryInteraction,
-                                indication = null,
-                                role = Role.Button,
-                                onClick = onRetry,
+                    if (showRetry) {
+                        val retryInteraction = remember { MutableInteractionSource() }
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 48.dp)
+                                .clip(CircleShape)
+                                .background(AccentGradient)
+                                .clickable(
+                                    interactionSource = retryInteraction,
+                                    indication = null,
+                                    role = Role.Button,
+                                    onClick = onRetry,
+                                )
+                                .padding(vertical = 12.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                text = stringResource(R.string.quiz_retry),
+                                style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
+                                color = Color.White,
                             )
-                            .padding(vertical = 12.dp),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text(
-                            text = stringResource(R.string.quiz_retry),
-                            style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
-                            color = Color.White,
-                        )
+                        }
                     }
 
                     val changeInteraction = remember { MutableInteractionSource() }

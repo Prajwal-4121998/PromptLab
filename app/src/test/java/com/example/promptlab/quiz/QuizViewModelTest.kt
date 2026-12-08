@@ -1,5 +1,6 @@
 package com.example.promptlab.quiz
 
+import com.example.promptlab.core.ai.AiErrorKind
 import com.example.promptlab.quiz.domain.HintSource
 import com.example.promptlab.quiz.domain.Question
 import com.example.promptlab.quiz.domain.QuestionReports
@@ -104,7 +105,7 @@ class QuizViewModelTest {
         testDispatcher.scheduler.advanceUntilIdle()
 
         assertEquals(QuizPhase.Error, viewModel.uiState.value.phase)
-        assertTrue(viewModel.uiState.value.errorMessage?.contains("checks") == true)
+        assertEquals(AiErrorKind.Unknown, viewModel.uiState.value.error?.kind)
     }
 
     @Test
@@ -125,7 +126,7 @@ class QuizViewModelTest {
         testDispatcher.scheduler.advanceUntilIdle()
 
         assertEquals(QuizPhase.Error, viewModel.uiState.value.phase)
-        assertTrue(viewModel.uiState.value.errorMessage?.contains("Something went wrong") == true)
+        assertEquals(AiErrorKind.Unknown, viewModel.uiState.value.error?.kind)
     }
 
     @Test

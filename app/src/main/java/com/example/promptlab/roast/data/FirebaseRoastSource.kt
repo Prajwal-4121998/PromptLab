@@ -1,5 +1,7 @@
 package com.example.promptlab.roast.data
 
+import com.example.promptlab.core.ai.AiModels
+import com.example.promptlab.core.ai.generateContentStreamWithRetry
 import com.example.promptlab.roast.domain.RoastPrompts
 import com.example.promptlab.roast.domain.RoastSource
 import com.example.promptlab.roast.domain.Style
@@ -19,7 +21,7 @@ class FirebaseRoastSource : RoastSource {
 
     override fun stream(style: Style, code: String): Flow<String> =
         models.getValue(style)
-            .generateContentStream(RoastPrompts.userMessage(code))
+            .generateContentStreamWithRetry(RoastPrompts.userMessage(code), "roast")
             .mapNotNull { it.text }
 
     private fun modelFor(style: Style): GenerativeModel {
@@ -29,6 +31,7 @@ class FirebaseRoastSource : RoastSource {
             .generativeModel(
                 modelName = MODEL_NAME,
                 systemInstruction = instruction?.let { content { text(it) } },
+                requestOptions = AiModels.defaultRequestOptions,
             )
     }
 

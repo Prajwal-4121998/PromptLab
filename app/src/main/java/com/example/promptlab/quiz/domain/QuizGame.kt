@@ -1,6 +1,8 @@
 package com.example.promptlab.quiz.domain
 
 import kotlin.random.Random
+import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.withTimeout
 
 data class PositionCounts(
     val a: Int,
@@ -27,27 +29,28 @@ sealed interface QuizGameResult {
 
 class QuizGame(private val engine: QuizEngine) {
 
-    suspend fun newGame(topic: String, random: Random = Random): QuizGameResult {
-        val result1 = engine.fetchQuestions(topic, attempt = 1)
-        val valid1 = result1.questions.filter { QuestionRules.isValid(it) }
-        if (valid1.size >= 10) {
-            val chosen = valid1.take(10)
-            val stats = calculateStats(result1.receivedCount, valid1.size, chosen)
-            val shuffled = chosen.map { it.shuffle(random) }
-            return QuizGameResult.Ready(QuizBatch(questions = shuffled, stats = stats))
-        }
+    suspend fun newGame(topic: String, random: Random = Random): QuizGameResult =
+        withTimeout(45.seconds) {
+            val result1 = engine.fetchQuestions(topic, attempt = 1)
+            val valid1 = result1.questions.filter { QuestionRules.isValid(it) }
+            if (valid1.size >= 10) {
+                val chosen = valid1.take(10)
+                val stats = calculateStats(result1.receivedCount, valid1.size, chosen)
+                val shuffled = chosen.map { it.shuffle(random) }
+                return@withTimeout QuizGameResult.Ready(QuizBatch(questions = shuffled, stats = stats))
+            }
 
-        val result2 = engine.fetchQuestions(topic, attempt = 2)
-        val valid2 = result2.questions.filter { QuestionRules.isValid(it) }
-        if (valid2.size >= 10) {
-            val chosen = valid2.take(10)
-            val stats = calculateStats(result2.receivedCount, valid2.size, chosen)
-            val shuffled = chosen.map { it.shuffle(random) }
-            return QuizGameResult.Ready(QuizBatch(questions = shuffled, stats = stats))
-        }
+            val result2 = engine.fetchQuestions(topic, attempt = 2)
+            val valid2 = result2.questions.filter { QuestionRules.isValid(it) }
+            if (valid2.size >= 10) {
+                val chosen = valid2.take(10)
+                val stats = calculateStats(result2.receivedCount, valid2.size, chosen)
+                val shuffled = chosen.map { it.shuffle(random) }
+                return@withTimeout QuizGameResult.Ready(QuizBatch(questions = shuffled, stats = stats))
+            }
 
-        return QuizGameResult.BadQuestions
-    }
+            QuizGameResult.BadQuestions
+        }
 
     private fun calculateStats(receivedCount: Int, validCount: Int, chosenQuestions: List<Question>): QuizStats {
         val a = chosenQuestions.count { it.answer == 0 }

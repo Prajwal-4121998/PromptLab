@@ -416,6 +416,7 @@ internal fun StreamingCard(text: String, modifier: Modifier = Modifier) {
 @Composable
 internal fun RoastErrorCard(
     message: String,
+    showRetry: Boolean,
     onTryAgain: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -452,27 +453,29 @@ internal fun RoastErrorCard(
             }
         }
 
-        Row(
-            modifier = Modifier
-                .heightIn(min = 44.dp)
-                .clip(CircleShape)
-                .background(RoastColors.InsetHigh)
-                .clickable(role = Role.Button, onClick = onTryAgain)
-                .padding(horizontal = 16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Icon(
-                imageVector = RefreshIcon,
-                contentDescription = null,
-                tint = RoastColors.OnSurface,
-                modifier = Modifier.size(18.dp),
-            )
-            Text(
-                text = stringResource(R.string.roast_error_retry),
-                style = RoastText.LabelMd,
-                color = RoastColors.OnSurface,
-            )
+        if (showRetry) {
+            Row(
+                modifier = Modifier
+                    .heightIn(min = 44.dp)
+                    .clip(CircleShape)
+                    .background(RoastColors.InsetHigh)
+                    .clickable(role = Role.Button, onClick = onTryAgain)
+                    .padding(horizontal = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Icon(
+                    imageVector = RefreshIcon,
+                    contentDescription = null,
+                    tint = RoastColors.OnSurface,
+                    modifier = Modifier.size(18.dp),
+                )
+                Text(
+                    text = stringResource(R.string.roast_error_retry),
+                    style = RoastText.LabelMd,
+                    color = RoastColors.OnSurface,
+                )
+            }
         }
     }
 }

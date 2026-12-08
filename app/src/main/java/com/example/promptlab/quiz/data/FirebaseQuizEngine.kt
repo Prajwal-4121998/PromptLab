@@ -2,6 +2,7 @@ package com.example.promptlab.quiz.data
 
 import android.util.Log
 import com.example.promptlab.core.ai.AiModels
+import com.example.promptlab.core.ai.withRetry
 import com.example.promptlab.quiz.domain.QuestionRules
 import com.example.promptlab.quiz.domain.QuizEngine
 import com.example.promptlab.quiz.domain.QuizRawResult
@@ -19,7 +20,9 @@ class FirebaseQuizEngine : QuizEngine {
     override suspend fun fetchQuestions(topic: String, attempt: Int): QuizRawResult {
         val model = createModel(topic)
         val responseText = try {
-            val response = model.generateContent("Generate 12 questions for topic: $topic")
+            val response = withRetry("quiz") {
+                model.generateContent("Generate 12 questions for topic: $topic")
+            }
             response.text
         } catch (e: CancellationException) {
             throw e
@@ -94,6 +97,7 @@ class FirebaseQuizEngine : QuizEngine {
                 modelName = AiModels.GEMINI_LITE_MODEL,
                 systemInstruction = content { text(instruction) },
                 generationConfig = config,
+                requestOptions = AiModels.defaultRequestOptions,
             )
     }
 }

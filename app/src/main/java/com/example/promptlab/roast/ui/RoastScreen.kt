@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.promptlab.R
+import com.example.promptlab.core.ui.toLocalizedString
 import com.example.promptlab.roast.domain.RoastParser
 import com.example.promptlab.roast.ui.components.CodeInputCard
 import com.example.promptlab.roast.ui.components.CodePreviewCard
@@ -126,7 +127,8 @@ fun RoastScreen(
                         minLines = 6,
                     )
                     RoastErrorCard(
-                        message = result.message ?: stringResource(R.string.roast_error_body),
+                        message = result.error.toLocalizedString(),
+                        showRetry = result.error.showRetry,
                         onTryAgain = { onEvent(RoastEvent.RoastClicked) },
                     )
                 }

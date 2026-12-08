@@ -2,6 +2,8 @@ package com.example.promptlab.quiz.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.promptlab.core.ai.AiError
+import com.example.promptlab.core.ai.toAiError
 import com.example.promptlab.quiz.domain.GameEndReason
 import com.example.promptlab.quiz.domain.HintSource
 import com.example.promptlab.quiz.domain.QuestionReports
@@ -119,18 +121,21 @@ class QuizViewModel(
                         _uiState.update {
                             it.copy(
                                 phase = QuizPhase.Error,
-                                errorMessage = "Those questions didn't pass our checks. Try again.",
+                                error = AiError.Unknown,
+                                errorMessage = null,
                             )
                         }
                     }
                 }
             } catch (e: CancellationException) {
                 throw e
-            } catch (_: Exception) {
+            } catch (e: Exception) {
+                val aiError = e.toAiError()
                 _uiState.update {
                     it.copy(
                         phase = QuizPhase.Error,
-                        errorMessage = "Something went wrong. Tap Retry.",
+                        error = aiError,
+                        errorMessage = null,
                     )
                 }
             }
@@ -242,6 +247,7 @@ class QuizViewModel(
                 phase = QuizPhase.Topic,
                 round = null,
                 errorMessage = null,
+                error = null,
                 isReported = false,
                 showSnackbar = false,
                 showExitDialog = false,

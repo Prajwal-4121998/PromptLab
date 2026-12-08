@@ -1,5 +1,6 @@
 package com.example.promptlab.roast.ui
 
+import com.example.promptlab.core.ai.AiError
 import com.example.promptlab.roast.domain.RoastReview
 import com.example.promptlab.roast.domain.Style
 
@@ -30,6 +31,5 @@ sealed interface RoastResult {
         val wasStopped: Boolean,
     ) : RoastResult
 
-    /** A null [message] means: show the default text from strings.xml. */
-    data class Error(val message: String?) : RoastResult
+    data class Error(val error: AiError) : RoastResult
 }

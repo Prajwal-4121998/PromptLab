@@ -1,5 +1,8 @@
 package com.example.promptlab.interview.data
 
+import com.example.promptlab.core.ai.AiModels
+import com.example.promptlab.core.ai.toAiError
+import com.example.promptlab.core.ai.withRetry
 import com.example.promptlab.interview.domain.InterviewEngine
 import com.example.promptlab.interview.domain.InterviewError
 import com.example.promptlab.interview.domain.InterviewException
@@ -23,17 +26,26 @@ class FirebaseInterviewEngine(topic: String, level: String) : InterviewEngine {
         .generativeModel(
             modelName = MODEL_NAME,
             systemInstruction = content { text(interviewerPrompt(topic, level)) },
+            requestOptions = AiModels.defaultRequestOptions,
         )
 
     override suspend fun send(history: List<Turn>, message: String): Reply {
         val response: GenerateContentResponse = try {
-            model.startChat(history.toContents()).sendMessage(message)
+            withRetry("interview") {
+                model.startChat(history.toContents()).sendMessage(message)
+            }
         } catch (e: CancellationException) {
             throw e
-        } catch (e: IOException) {
-            throw InterviewException(InterviewError.Network, e)
+        } catch (e: InterviewException) {
+            throw e
         } catch (e: Exception) {
-            throw InterviewException(InterviewError.Unknown(e.message), e)
+            val aiError = e.toAiError()
+            val interviewError = when (aiError.kind) {
+                com.example.promptlab.core.ai.AiErrorKind.NoInternet,
+                com.example.promptlab.core.ai.AiErrorKind.Timeout -> InterviewError.Network
+                else -> InterviewError.Unknown(e.message)
+            }
+            throw InterviewException(interviewError, e)
         }
 
         val text = response.text?.takeIf { it.isNotBlank() }

@@ -3,6 +3,8 @@ package com.example.promptlab.chat.ui
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.promptlab.core.ai.AiModels
+import com.example.promptlab.core.ai.generateContentStreamWithRetry
 import com.google.firebase.Firebase
 import com.google.firebase.ai.ai
 import com.google.firebase.ai.type.GenerativeBackend
@@ -19,7 +21,10 @@ class ChatViewModel : ViewModel() {
 
     private val model by lazy {
         Firebase.ai(backend = GenerativeBackend.googleAI())
-            .generativeModel("gemini-3.5-flash-lite")
+            .generativeModel(
+                modelName = "gemini-3.5-flash-lite",
+                requestOptions = AiModels.defaultRequestOptions
+            )
     }
 
     private val _uiState = MutableStateFlow(ChatUiState())
@@ -74,7 +79,7 @@ class ChatViewModel : ViewModel() {
                 var replyTokens: Int? = null
                 var thinkingTokens: Int? = null
 
-                model.generateContentStream(prompt).collect { chunk ->
+                model.generateContentStreamWithRetry(prompt, "chat").collect { chunk ->
                     // Usage numbers usually arrive on the last chunks. Keep the latest.
                     chunk.usageMetadata?.let {
                         replyTokens = it.candidatesTokenCount

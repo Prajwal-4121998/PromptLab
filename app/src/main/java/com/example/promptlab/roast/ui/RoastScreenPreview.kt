@@ -2,6 +2,7 @@ package com.example.promptlab.roast.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
+import com.example.promptlab.core.ai.AiError
 import com.example.promptlab.roast.domain.RoastReview
 import com.example.promptlab.ui.theme.PromptLabTheme
 
@@ -139,7 +140,7 @@ private fun RoastPlainReplyPreview() {
 private fun RoastErrorPreview() {
     PromptLabTheme {
         RoastScreen(
-            state = RoastUiState(code = SampleCode, result = RoastResult.Error(null)),
+            state = RoastUiState(code = SampleCode, result = RoastResult.Error(AiError.NoInternet)),
             onEvent = {},
             onBack = {},
         )

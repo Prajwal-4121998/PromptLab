@@ -1,5 +1,6 @@
 package com.example.promptlab.quiz.ui
 
+import com.example.promptlab.core.ai.AiError
 import com.example.promptlab.quiz.domain.QuizRound
 import com.example.promptlab.quiz.domain.TopicCleaner
 
@@ -10,6 +11,7 @@ data class QuizUiState(
     val topicText: String = "",
     val isFromInterview: Boolean = false,
     val errorMessage: String? = null,
+    val error: AiError? = null,
     val round: QuizRound? = null,
     val isReported: Boolean = false,
     val showSnackbar: Boolean = false,

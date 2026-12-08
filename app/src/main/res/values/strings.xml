@@ -137,4 +137,13 @@
     <string name="quiz_topic_history">Indian history</string>
     <string name="quiz_topic_science">Science</string>
     <string name="quiz_topic_food">Food</string>
+
+    <string name="ai_error_no_internet">No internet connection. Please check your network and try again.</string>
+    <string name="ai_error_timeout">The request timed out. Please try again.</string>
+    <string name="ai_error_busy">The AI service is busy. Please try again.</string>
+    <string name="ai_error_quota">API quota exceeded. Please try again later.</string>
+    <string name="ai_error_blocked">The prompt was blocked by safety filters.</string>
+    <string name="ai_error_stopped">Content generation was stopped.</string>
+    <string name="ai_error_setup">AI service is not configured or available.</string>
+    <string name="ai_error_unknown">Something went wrong. Please try again.</string>
 </resources>

@@ -46,7 +46,7 @@ fun QuizScreen(
                 onCancel = { onEvent(QuizEvent.CancelLoadingClicked) },
             )
             QuizPhase.Error -> QuizErrorContent(
-                errorMessage = state.errorMessage ?: "",
+                error = state.error,
                 onRetry = { onEvent(QuizEvent.RetryClicked) },
                 onChangeTopic = { onEvent(QuizEvent.ChangeTopicClicked) },
             )
