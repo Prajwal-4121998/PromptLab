@@ -10,7 +10,11 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 fun QuizRoute(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: QuizViewModel = viewModel(factory = quizViewModelFactory()),
+    initialTopic: String? = null,
+    viewModel: QuizViewModel = viewModel(
+        key = initialTopic,
+        factory = quizViewModelFactory(initialTopic),
+    ),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 

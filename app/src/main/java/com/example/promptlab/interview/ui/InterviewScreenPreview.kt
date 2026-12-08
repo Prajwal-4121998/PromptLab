@@ -88,14 +88,50 @@ private fun InterviewErrorPreview() {
     }
 }
 
-@Preview(name = "5 Scorecard - Normal", showBackground = true, backgroundColor = PREVIEW_BG, widthDp = 390, heightDp = 844)
+@Preview(name = "5 Scorecard - With Weakest Topic", showBackground = true, backgroundColor = PREVIEW_BG, widthDp = 390, heightDp = 844)
 @Composable
-private fun ScorecardNormalPreview() {
+private fun ScorecardWithWeakestTopicPreview() {
     val sampleScorecard = Scorecard(
         score = 7,
         strongest = "Clear explanation of Compose stability and skippable recomposition scopes.",
         weakest = "Missed how structured concurrency cancels child coroutines on SupervisorJob.",
         studyNext = "ImmutableList vs @Immutable wrappers and CoroutineExceptionHandler propagation.",
+        weakestTopic = "Kotlin coroutines",
+    )
+    PromptLabTheme {
+        InterviewScreen(
+            state = InterviewUiState(
+                stage = InterviewStage.Scorecard,
+                totalUsage = Usage(2480, 890),
+                meter = listOf(400, 550, 600, 480, 450),
+                full = FinalResult(
+                    memory = Memory.FULL,
+                    text = "Score: 7/10\nStrongest: ...\nWeakest: ...\nStudy next: ...\nWeakest topic: Kotlin coroutines",
+                    scorecard = sampleScorecard,
+                    usage = Usage(2480, 500),
+                ),
+                last3 = FinalResult(
+                    memory = Memory.LAST_3,
+                    text = "Score: 6/10\nStrongest: ...\nWeakest: ...\nStudy next: ...\nWeakest topic: Kotlin coroutines",
+                    scorecard = sampleScorecard.copy(score = 6),
+                    usage = Usage(1120, 390),
+                ),
+            ),
+            onEvent = {},
+            onBack = {},
+        )
+    }
+}
+
+@Preview(name = "6 Scorecard - Without Weakest Topic", showBackground = true, backgroundColor = PREVIEW_BG, widthDp = 390, heightDp = 844)
+@Composable
+private fun ScorecardWithoutWeakestTopicPreview() {
+    val sampleScorecard = Scorecard(
+        score = 7,
+        strongest = "Clear explanation of Compose stability and skippable recomposition scopes.",
+        weakest = "Missed how structured concurrency cancels child coroutines on SupervisorJob.",
+        studyNext = "ImmutableList vs @Immutable wrappers and CoroutineExceptionHandler propagation.",
+        weakestTopic = null,
     )
     PromptLabTheme {
         InterviewScreen(
@@ -122,7 +158,7 @@ private fun ScorecardNormalPreview() {
     }
 }
 
-@Preview(name = "6 Scorecard - Plain Reply", showBackground = true, backgroundColor = PREVIEW_BG, widthDp = 390, heightDp = 844)
+@Preview(name = "7 Scorecard - Plain Reply", showBackground = true, backgroundColor = PREVIEW_BG, widthDp = 390, heightDp = 844)
 @Composable
 private fun ScorecardPlainReplyPreview() {
     PromptLabTheme {

@@ -19,11 +19,18 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+private enum class TopicSource(val logValue: String) {
+    INTERVIEW("interview"),
+    TYPED("typed"),
+    CHIP("chip"),
+}
+
 class QuizViewModel(
     private val game: QuizGame,
     private val hintSource: HintSource,
     private val questionReports: QuestionReports,
     private val random: Random = Random.Default,
+    initialTopic: String? = null,
     private val log: (String) -> Unit = {},
 ) : ViewModel() {
 
@@ -32,12 +39,23 @@ class QuizViewModel(
 
     private var gameJob: Job? = null
     private var activeTopic: String = ""
+    private var topicSource: TopicSource = TopicSource.TYPED
+
+    init {
+        if (!initialTopic.isNullOrBlank()) {
+            val cleaned = TopicCleaner.clean(initialTopic)
+            if (cleaned.isNotBlank()) {
+                topicSource = TopicSource.INTERVIEW
+                _uiState.update { it.copy(topicText = cleaned, isFromInterview = true) }
+            }
+        }
+    }
 
     fun onEvent(event: QuizEvent) {
         when (event) {
-            is QuizEvent.TopicChanged -> updateTopic(event.topic)
-            is QuizEvent.TopicSelected -> updateTopic(event.topic)
-            QuizEvent.ClearTopicClicked -> updateTopic("")
+            is QuizEvent.TopicChanged -> onTopicTyped(event.topic)
+            is QuizEvent.TopicSelected -> onTopicSelected(event.topic)
+            QuizEvent.ClearTopicClicked -> onTopicCleared()
             QuizEvent.StartGameClicked -> startGame()
             QuizEvent.CancelLoadingClicked -> cancelLoading()
             QuizEvent.RetryClicked -> retryGame()
@@ -55,9 +73,21 @@ class QuizViewModel(
         }
     }
 
-    private fun updateTopic(raw: String) {
+    private fun onTopicTyped(raw: String) {
         val cleaned = TopicCleaner.clean(raw)
-        _uiState.update { it.copy(topicText = cleaned) }
+        topicSource = TopicSource.TYPED
+        _uiState.update { it.copy(topicText = cleaned, isFromInterview = false) }
+    }
+
+    private fun onTopicSelected(raw: String) {
+        val cleaned = TopicCleaner.clean(raw)
+        topicSource = TopicSource.CHIP
+        _uiState.update { it.copy(topicText = cleaned, isFromInterview = false) }
+    }
+
+    private fun onTopicCleared() {
+        topicSource = TopicSource.TYPED
+        _uiState.update { it.copy(topicText = "", isFromInterview = false) }
     }
 
     private fun startGame() {
@@ -67,7 +97,7 @@ class QuizViewModel(
 
         activeTopic = currentTopic
         _uiState.update { it.copy(phase = QuizPhase.Loading, errorMessage = null) }
-        log("QUIZ | game start topic=$activeTopic ")
+        log("QUIZ | game start topic=$activeTopic source=${topicSource.logValue}")
 
         gameJob?.cancel()
         gameJob = viewModelScope.launch {

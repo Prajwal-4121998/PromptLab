@@ -8,7 +8,10 @@ import com.example.promptlab.interview.domain.Reply
 import com.example.promptlab.interview.domain.Turn
 import com.example.promptlab.interview.domain.Usage
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -17,6 +20,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class InterviewViewModelTest {
 
     @get:Rule
@@ -270,5 +274,68 @@ class InterviewViewModelTest {
         assertEquals("a5", state.draft)
         assertEquals(9, state.messages.size)
         assertEquals(5, state.answerNumber)
+    }
+
+    @Test
+    fun `click practice weakest topic sends effect with full topic`() = runTest {
+        engine.finalText = "Score: 7/10\nStrongest: A2\nWeakest: A1\nStudy next: C\nWeakest topic: Full Coroutines"
+        playAllAnswers()
+
+        var emittedEffect: InterviewEffect? = null
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            vm.effect.collect { emittedEffect = it }
+        }
+
+        vm.onEvent(InterviewEvent.PracticeWeakestTopicClicked)
+
+        assertEquals(InterviewEffect.NavigateToQuiz("Full Coroutines"), emittedEffect)
+    }
+
+    @Test
+    fun `click practice weakest topic falls back to last 3 topic when full topic is null`() = runTest {
+        val testEngine = object : InterviewEngine {
+            override suspend fun send(history: List<Turn>, message: String): Reply {
+                val text = if (message.startsWith("Answer 5 of 5")) {
+                    if (history.size == 5) {
+                        "Score: 7/10\nStrongest: A2\nWeakest: A1\nStudy next: C"
+                    } else {
+                        "Score: 7/10\nStrongest: A2\nWeakest: A1\nStudy next: C\nWeakest topic: Last3 Coroutines"
+                    }
+                } else "next question"
+                return Reply(text = text, usage = Usage(100, 10))
+            }
+        }
+        val customVm = InterviewViewModel(engineFactory = { _, _ -> testEngine })
+        customVm.onEvent(InterviewEvent.StartClicked)
+        advanceUntilIdle()
+        (1..5).forEach {
+            customVm.onEvent(InterviewEvent.DraftChanged("a$it"))
+            customVm.onEvent(InterviewEvent.SendClicked)
+            advanceUntilIdle()
+        }
+
+        var emittedEffect: InterviewEffect? = null
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            customVm.effect.collect { emittedEffect = it }
+        }
+
+        customVm.onEvent(InterviewEvent.PracticeWeakestTopicClicked)
+
+        assertEquals(InterviewEffect.NavigateToQuiz("Last3 Coroutines"), emittedEffect)
+    }
+
+    @Test
+    fun `click practice weakest topic does not emit when both topics are null`() = runTest {
+        engine.finalText = "Score: 7/10\nStrongest: A2\nWeakest: A1\nStudy next: C"
+        playAllAnswers()
+
+        var emittedEffect: InterviewEffect? = null
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            vm.effect.collect { emittedEffect = it }
+        }
+
+        vm.onEvent(InterviewEvent.PracticeWeakestTopicClicked)
+
+        assertNull(emittedEffect)
     }
 }

@@ -129,6 +129,16 @@ fun ScorecardScreen(
             if (state.full != null && state.last3 != null) {
                 ContextComparisonCard(full = state.full, last3 = state.last3)
             }
+
+            val weakestTopic = state.full?.scorecard?.weakestTopic
+                ?: state.last3?.scorecard?.weakestTopic
+
+            if (weakestTopic != null) {
+                WeakestTopicCard(
+                    topic = weakestTopic,
+                    onQuizMeClick = { onEvent(InterviewEvent.PracticeWeakestTopicClicked) },
+                )
+            }
         }
     }
 }
@@ -347,5 +357,68 @@ private fun ComparisonCol(
             style = TokenTextStyle,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+    }
+}
+
+@Composable
+private fun WeakestTopicCard(
+    topic: String,
+    onQuizMeClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val interaction = remember { MutableInteractionSource() }
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainer)
+            .border(
+                1.dp,
+                MaterialTheme.colorScheme.primary.copy(alpha = 0.5f),
+                RoundedCornerShape(16.dp),
+            )
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(
+                text = stringResource(R.string.interview_weakest_topic_label).uppercase(),
+                style = TokenTextStyle,
+                color = MaterialTheme.colorScheme.primary,
+            )
+            Text(
+                text = topic,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Text(
+                text = stringResource(R.string.interview_weakest_topic_sub),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp)
+                .clip(CircleShape)
+                .background(AccentGradient)
+                .clickable(
+                    interactionSource = interaction,
+                    indication = null,
+                    role = Role.Button,
+                    onClick = onQuizMeClick,
+                )
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = stringResource(R.string.interview_quiz_me_button),
+                style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
+                color = MaterialTheme.colorScheme.onPrimary,
+            )
+        }
     }
 }

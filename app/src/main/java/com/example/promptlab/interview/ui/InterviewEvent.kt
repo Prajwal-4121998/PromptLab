@@ -8,4 +8,5 @@ sealed interface InterviewEvent {
     data object SendClicked : InterviewEvent
     data object RetryClicked : InterviewEvent
     data object RestartClicked : InterviewEvent
+    data object PracticeWeakestTopicClicked : InterviewEvent
 }

@@ -43,6 +43,7 @@ import com.example.promptlab.ui.theme.AccentGradient
 import com.example.promptlab.ui.theme.ArrowBackIcon
 import com.example.promptlab.ui.theme.CheckIcon
 import com.example.promptlab.ui.theme.CloseIcon
+import com.example.promptlab.ui.theme.MicIcon
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -165,6 +166,25 @@ fun QuizTopicContent(
 
             // Custom topic input
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                if (state.isFromInterview) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        Icon(
+                            imageVector = MicIcon,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Text(
+                            text = stringResource(R.string.quiz_from_interview_label),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                    }
+                }
+
                 Text(
                     text = stringResource(R.string.quiz_or_type_topic),
                     style = MaterialTheme.typography.labelMedium,

@@ -74,6 +74,9 @@
     <string name="interview_label_strongest">Strongest answer</string>
     <string name="interview_label_weakest">Weakest answer</string>
     <string name="interview_label_study_next">Study next</string>
+    <string name="interview_weakest_topic_label">Weakest topic</string>
+    <string name="interview_weakest_topic_sub">10 questions · ₹1,000 to ₹1 crore</string>
+    <string name="interview_quiz_me_button">Quiz me on this topic</string>
     <string name="interview_label_full_memory">Full memory</string>
     <string name="interview_label_last_3">Last 3 turns</string>
     <string name="interview_context_comparison">CONTEXT COMPARISON</string>
@@ -95,6 +98,7 @@
     <string name="quiz_topic_sub">AI writes 10 questions. Climb from ₹1,000 to ₹1 crore.</string>
     <string name="quiz_suggested_topics">Suggested topics</string>
     <string name="quiz_or_type_topic">Or type your own topic</string>
+    <string name="quiz_from_interview_label">From your interview. You can edit this.</string>
     <string name="quiz_start_game">Start game</string>
     <string name="quiz_loading_title">Writing your questions…</string>
     <string name="quiz_loading_sub">This takes a few seconds.</string>

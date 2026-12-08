@@ -23,6 +23,6 @@ sealed interface AppRoute : NavKey {
     data object Interview : AppRoute
 
     @Serializable
-    data object Quiz : AppRoute
+    data class Quiz(val topic: String? = null) : AppRoute
 }
 

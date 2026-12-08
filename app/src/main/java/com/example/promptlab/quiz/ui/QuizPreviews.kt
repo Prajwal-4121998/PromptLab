@@ -20,6 +20,22 @@ private fun QuizTopicPreview() {
     }
 }
 
+@Preview(name = "1b Topic Phase - From Interview", showBackground = true, backgroundColor = PREVIEW_BG, widthDp = 390, heightDp = 844)
+@Composable
+private fun QuizTopicFromInterviewPreview() {
+    PromptLabTheme {
+        QuizScreen(
+            state = QuizUiState(
+                phase = QuizPhase.Topic,
+                topicText = "Kotlin coroutines",
+                isFromInterview = true,
+            ),
+            onEvent = {},
+            onBack = {},
+        )
+    }
+}
+
 @Preview(name = "2 Topic Selected", showBackground = true, backgroundColor = PREVIEW_BG, widthDp = 390, heightDp = 844)
 @Composable
 private fun QuizTopicSelectedPreview() {

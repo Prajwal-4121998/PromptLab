@@ -50,4 +50,86 @@ class ScorecardParserTest {
     fun `a reply with no score returns null`() {
         assertNull(ScorecardParser.parse("Nice interview, well done."))
     }
+
+    @Test
+    fun `weakest topic label present is parsed`() {
+        val card = ScorecardParser.parse(
+            "Score: 7/10\nStrongest: Answer 2\nWeakest: Answer 1\nStudy next: Coroutines\nWeakest topic: Kotlin coroutines",
+        )
+        assertNotNull(card)
+        assertEquals("Kotlin coroutines", card?.weakestTopic)
+    }
+
+    @Test
+    fun `weakest topic case bullet markdown and quote variants are accepted`() {
+        val card1 = ScorecardParser.parse(
+            "Score: 7/10\nStrongest: A2\nWeakest: A1\nStudy next: C\nweakest topic: Kotlin coroutines",
+        )
+        assertEquals("Kotlin coroutines", card1?.weakestTopic)
+
+        val card2 = ScorecardParser.parse(
+            "- Score: 7/10\n- Strongest: A2\n- Weakest: A1\n- Study next: C\n- WEAKEST TOPIC: Kotlin coroutines",
+        )
+        assertEquals("Kotlin coroutines", card2?.weakestTopic)
+
+        val card3 = ScorecardParser.parse(
+            "Score: 7/10\nStrongest: A2\nWeakest: A1\nStudy next: C\n**Weakest topic:** \"Kotlin coroutines\"",
+        )
+        assertEquals("Kotlin coroutines", card3?.weakestTopic)
+
+        val card4 = ScorecardParser.parse(
+            ScorecardParser.parse(
+                "Score: 7/10\nStrongest: A2\nWeakest: A1\nStudy next: C\n**Weakest topic:** 'Kotlin coroutines'",
+            )?.let { "Score: 7/10\nStrongest: A2\nWeakest: A1\nStudy next: C\n**Weakest topic:** 'Kotlin coroutines'" } ?: "",
+        )
+        assertEquals("Kotlin coroutines", card4?.weakestTopic)
+    }
+
+    @Test
+    fun `weakest topic missing line leaves weakestTopic null`() {
+        val card = ScorecardParser.parse(
+            "Score: 7/10\nStrongest: Answer 2\nWeakest: Answer 1\nStudy next: Coroutines",
+        )
+        assertNotNull(card)
+        assertNull(card?.weakestTopic)
+    }
+
+    @Test
+    fun `blank weakest topic is rejected as null`() {
+        val card = ScorecardParser.parse(
+            "Score: 7/10\nStrongest: Answer 2\nWeakest: Answer 1\nStudy next: Coroutines\nWeakest topic:   ",
+        )
+        assertNotNull(card)
+        assertNull(card?.weakestTopic)
+    }
+
+    @Test
+    fun `weakest topic starting with Answer and number is rejected as null`() {
+        val card = ScorecardParser.parse(
+            "Score: 7/10\nStrongest: Answer 2\nWeakest: Answer 1\nStudy next: Coroutines\nWeakest topic: Answer 4, wrong",
+        )
+        assertNotNull(card)
+        assertNull(card?.weakestTopic)
+    }
+
+    @Test
+    fun `weakest topic over 40 characters is rejected as null`() {
+        val card = ScorecardParser.parse(
+            "Score: 7/10\nStrongest: Answer 2\nWeakest: Answer 1\nStudy next: Coroutines\nWeakest topic: Very long topic name that goes on and on and exceeds forty characters",
+        )
+        assertNotNull(card)
+        assertNull(card?.weakestTopic)
+    }
+
+    @Test
+    fun `two scorecards one with and one without a topic`() {
+        val cardWithTopic = ScorecardParser.parse(
+            "Score: 8/10\nStrongest: A1\nWeakest: A2\nStudy next: State\nWeakest topic: Compose state",
+        )
+        val cardWithoutTopic = ScorecardParser.parse(
+            "Score: 6/10\nStrongest: A1\nWeakest: A2\nStudy next: State",
+        )
+        assertEquals("Compose state", cardWithTopic?.weakestTopic)
+        assertNull(cardWithoutTopic?.weakestTopic)
+    }
 }

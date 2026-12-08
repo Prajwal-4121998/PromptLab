@@ -191,4 +191,93 @@ class QuizViewModelTest {
         assertEquals(1, reports.reportCount)
         assertTrue(viewModel.uiState.value.showSnackbar)
     }
+
+    @Test
+    fun viewModel_prefilledTopicIsCleanedAndSetsFromInterview() = runTest {
+        val viewModel = QuizViewModel(
+            game = QuizGame(FakeQuizEngine(QuizGameResult.BadQuestions)),
+            hintSource = FakeHintSource(),
+            questionReports = FakeQuestionReports(),
+            initialTopic = "   Kotlin coroutines \n",
+        )
+
+        assertEquals("Kotlin coroutines", viewModel.uiState.value.topicText)
+        assertTrue(viewModel.uiState.value.isFromInterview)
+    }
+
+    @Test
+    fun viewModel_labelHidesAfterEditAndChipTap() = runTest {
+        val viewModel = QuizViewModel(
+            game = QuizGame(FakeQuizEngine(QuizGameResult.BadQuestions)),
+            hintSource = FakeHintSource(),
+            questionReports = FakeQuestionReports(),
+            initialTopic = "Kotlin coroutines",
+        )
+        assertTrue(viewModel.uiState.value.isFromInterview)
+
+        viewModel.onEvent(QuizEvent.TopicChanged("StateFlow"))
+        assertEquals("StateFlow", viewModel.uiState.value.topicText)
+        assertTrue(!viewModel.uiState.value.isFromInterview)
+
+        // Select chip
+        viewModel.onEvent(QuizEvent.TopicSelected("Cricket"))
+        assertEquals("Cricket", viewModel.uiState.value.topicText)
+        assertTrue(!viewModel.uiState.value.isFromInterview)
+    }
+
+    @Test
+    fun viewModel_sourceLoggedCorrectlyAndStartUsesCleanedText() = runTest {
+        val logs = mutableListOf<String>()
+        var queriedTopic = ""
+        val trackingEngine = object : QuizEngine {
+            override suspend fun fetchQuestions(topic: String, attempt: Int): QuizRawResult {
+                queriedTopic = topic
+                return QuizRawResult(emptyList(), 0)
+            }
+        }
+
+        // Case 1: interview source
+        val vm1 = QuizViewModel(
+            game = QuizGame(trackingEngine),
+            hintSource = FakeHintSource(),
+            questionReports = FakeQuestionReports(),
+            initialTopic = "  Kotlin coroutines  ",
+            log = { logs += it },
+        )
+        vm1.onEvent(QuizEvent.StartGameClicked)
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        assertEquals("Kotlin coroutines", queriedTopic)
+        assertTrue(logs.any { it.contains("topic=Kotlin coroutines source=interview") })
+
+        // Case 2: typed source
+        logs.clear()
+        val vm2 = QuizViewModel(
+            game = QuizGame(trackingEngine),
+            hintSource = FakeHintSource(),
+            questionReports = FakeQuestionReports(),
+            log = { logs += it },
+        )
+        vm2.onEvent(QuizEvent.TopicChanged(" Space "))
+        vm2.onEvent(QuizEvent.StartGameClicked)
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        assertEquals("Space", queriedTopic)
+        assertTrue(logs.any { it.contains("topic=Space source=typed") })
+
+        // Case 3: chip source
+        logs.clear()
+        val vm3 = QuizViewModel(
+            game = QuizGame(trackingEngine),
+            hintSource = FakeHintSource(),
+            questionReports = FakeQuestionReports(),
+            log = { logs += it },
+        )
+        vm3.onEvent(QuizEvent.TopicSelected("Cricket"))
+        vm3.onEvent(QuizEvent.StartGameClicked)
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        assertEquals("Cricket", queriedTopic)
+        assertTrue(logs.any { it.contains("topic=Cricket source=chip") })
+    }
 }

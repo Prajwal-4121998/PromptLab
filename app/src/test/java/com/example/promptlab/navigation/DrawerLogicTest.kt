@@ -22,4 +22,17 @@ class DrawerLogicTest {
         assertFalse(currentRoute == AppRoute.Roast)
         assertFalse(currentRoute == AppRoute.Interview)
     }
+
+    @Test
+    fun `quiz route with or without topic highlights quiz tool`() {
+        val routes: List<AppRoute> = listOf(
+            AppRoute.Quiz(),
+            AppRoute.Quiz("Kotlin coroutines"),
+            AppRoute.Chat
+        )
+
+        assertTrue(routes[0] is AppRoute.Quiz)
+        assertTrue(routes[1] is AppRoute.Quiz)
+        assertFalse(routes[2] is AppRoute.Quiz)
+    }
 }

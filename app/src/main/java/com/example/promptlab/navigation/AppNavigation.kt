@@ -227,8 +227,8 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                             DrawerToolRow(
                                 icon = QuizDrawerIcon,
                                 label = stringResource(R.string.quiz_title),
-                                isSelected = currentRoute == AppRoute.Quiz,
-                                onClick = { closeDrawerAndNavigate(AppRoute.Quiz) }
+                                isSelected = currentRoute is AppRoute.Quiz,
+                                onClick = { closeDrawerAndNavigate(AppRoute.Quiz()) }
                             )
                         }
                     }
@@ -266,10 +266,16 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                     RoastEntry(onBack = ::navigateUp)
                 }
                 entry<AppRoute.Interview> {
-                    InterviewEntry(onBack = ::navigateUp)
+                    InterviewEntry(
+                        onBack = ::navigateUp,
+                        onNavigateToQuiz = { topic -> backStack.add(AppRoute.Quiz(topic)) },
+                    )
                 }
-                entry<AppRoute.Quiz> {
-                    QuizEntry(onBack = ::navigateUp)
+                entry<AppRoute.Quiz> { route ->
+                    QuizEntry(
+                        route = route,
+                        onBack = ::navigateUp,
+                    )
                 }
             },
         )
@@ -352,7 +358,13 @@ private fun SamplerEntry(onBack: () -> Unit) {
 }
 
 @Composable
-private fun QuizEntry(onBack: () -> Unit) {
-    QuizRoute(onBack = onBack)
+private fun QuizEntry(
+    route: AppRoute.Quiz,
+    onBack: () -> Unit,
+) {
+    QuizRoute(
+        initialTopic = route.topic,
+        onBack = onBack,
+    )
 }
 

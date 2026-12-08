@@ -12,11 +12,18 @@ import com.example.promptlab.interview.domain.Reply
 import com.example.promptlab.interview.domain.ScorecardParser
 import com.example.promptlab.interview.domain.TOTAL_QUESTIONS
 import com.example.promptlab.interview.domain.answerMessage
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+
+sealed interface InterviewEffect {
+    data class NavigateToQuiz(val topic: String) : InterviewEffect
+}
 
 class InterviewViewModel(
     private val engineFactory: (topic: String, level: String) -> InterviewEngine,
@@ -25,6 +32,9 @@ class InterviewViewModel(
 
     private val _state = MutableStateFlow(InterviewUiState())
     val state: StateFlow<InterviewUiState> = _state.asStateFlow()
+
+    private val _effect = MutableSharedFlow<InterviewEffect>(replay = 1, extraBufferCapacity = 1)
+    val effect: SharedFlow<InterviewEffect> = _effect.asSharedFlow()
 
     private var session: InterviewSession? = null
     private var nextMessageId = 0L
@@ -38,6 +48,15 @@ class InterviewViewModel(
             InterviewEvent.SendClicked -> sendDraft()
             InterviewEvent.RetryClicked -> retry()
             InterviewEvent.RestartClicked -> restart()
+            InterviewEvent.PracticeWeakestTopicClicked -> practiceWeakestTopic()
+        }
+    }
+
+    private fun practiceWeakestTopic() {
+        val topic = _state.value.full?.scorecard?.weakestTopic
+            ?: _state.value.last3?.scorecard?.weakestTopic
+        if (topic != null) {
+            _effect.tryEmit(InterviewEffect.NavigateToQuiz(topic))
         }
     }
 
@@ -169,6 +188,8 @@ class InterviewViewModel(
             "INTERVIEW | final | memory=$memory | format=$format | score=${scorecard?.score} | " +
                 "input=${usage.input} | output=${usage.output}",
         )
+        val topicLog = scorecard?.weakestTopic ?: "missing"
+        log("INTERVIEW | weakestTopic=$topicLog")
         if (scorecard == null) log("INTERVIEW | raw reply | memory=$memory | $text")
         return FinalResult(memory = memory, text = text, scorecard = scorecard, usage = usage)
     }

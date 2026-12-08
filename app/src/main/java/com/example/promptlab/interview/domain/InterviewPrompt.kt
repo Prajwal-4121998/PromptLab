@@ -14,5 +14,7 @@ fun interviewerPrompt(topic: String, level: String): String = """
       Strongest: the answer number and why, in one line
       Weakest: the answer number and why, in one line
       Study next: one topic
+      Weakest topic: short skill name, max 40 characters, never "Answer N"
+    - Do not repeat these labels inside other text.
     - Judge only the answers you can see. Name any that are missing.
 """.trimIndent()
