@@ -57,13 +57,11 @@ fun Throwable.toAiError(): AiError {
     if (this is TimeoutCancellationException || this.javaClass.name.contains("TimeoutCancellationException")) {
         return AiError.Timeout
     }
-    if (this is CancellationException) throw this
     var current: Throwable? = this
     while (current != null) {
         if (current is TimeoutCancellationException || current.javaClass.name.contains("TimeoutCancellationException")) {
             return AiError.Timeout
         }
-        if (current is CancellationException) throw current
         when (current) {
             is AiServiceException -> return current.aiError
             is QuotaExceededException -> return AiError.QuotaExceeded
@@ -82,13 +80,15 @@ fun Throwable.toAiError(): AiError {
             is InvalidStateException,
             is PermissionMissingException -> return AiError.Setup
             is IOException,
-            is java.net.UnknownHostException,
             is java.net.ConnectException -> return AiError.NoInternet
         }
         if (current.javaClass.name.contains("Timeout", ignoreCase = true)) {
             return AiError.Timeout
         }
         current = current.cause
+    }
+    if (this is CancellationException) {
+        throw this
     }
     return AiError.Unknown
 }

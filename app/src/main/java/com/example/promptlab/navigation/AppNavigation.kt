@@ -268,7 +268,11 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                 entry<AppRoute.Interview> {
                     InterviewEntry(
                         onBack = ::navigateUp,
-                        onNavigateToQuiz = { topic -> backStack.add(AppRoute.Quiz(topic)) },
+                        onNavigateToQuiz = { topic ->
+                            if (backStack.lastOrNull() !is AppRoute.Quiz) {
+                                backStack.add(AppRoute.Quiz(topic))
+                            }
+                        },
                     )
                 }
                 entry<AppRoute.Quiz> { route ->
@@ -339,6 +343,8 @@ private fun ChatEntry(
         state = state,
         onPromptChange = viewModel::onPromptChange,
         onSend = viewModel::send,
+        onRetry = viewModel::retry,
+        onNewChat = viewModel::newChat,
         onStop = viewModel::cancel,
         onSuggestionClick = viewModel::onSuggestionClick,
         onMenuClick = onMenuClick

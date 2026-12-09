@@ -33,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import com.example.promptlab.core.ui.rememberDebouncedClick
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -399,6 +400,7 @@ private fun WeakestTopicCard(
             )
         }
 
+        val debouncedQuizMe = rememberDebouncedClick(onClick = onQuizMeClick)
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -409,7 +411,7 @@ private fun WeakestTopicCard(
                     interactionSource = interaction,
                     indication = null,
                     role = Role.Button,
-                    onClick = onQuizMeClick,
+                    onClick = debouncedQuizMe,
                 )
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             contentAlignment = Alignment.Center,

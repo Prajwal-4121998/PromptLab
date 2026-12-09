@@ -84,24 +84,10 @@ import kotlinx.coroutines.delay
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun RoastTopBar(onBack: () -> Unit) {
-    TopAppBar(
-        title = {
-            Text(
-                text = stringResource(R.string.roast_title),
-                style = RoastText.TitleMd,
-                color = RoastColors.OnSurface,
-            )
-        },
-        navigationIcon = {
-            IconButton(onClick = onBack) {
-                Icon(
-                    imageVector = ArrowBackIcon,
-                    contentDescription = stringResource(R.string.roast_back),
-                    tint = RoastColors.OnSurface,
-                )
-            }
-        },
-        colors = TopAppBarDefaults.topAppBarColors(containerColor = RoastColors.Background),
+    val debouncedBack = com.example.promptlab.core.ui.rememberDebouncedClick(onClick = onBack)
+    com.example.promptlab.core.ui.PromptLabTopBar(
+        title = stringResource(R.string.roast_title),
+        onBack = debouncedBack,
     )
 }
 
@@ -260,6 +246,7 @@ internal fun RoastPrimaryButton(
     modifier: Modifier = Modifier,
     icon: ImageVector? = null,
 ) {
+    val debouncedClick = com.example.promptlab.core.ui.rememberDebouncedClick(onClick = onClick)
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -273,7 +260,7 @@ internal fun RoastPrimaryButton(
             )
             .clip(CircleShape)
             .background(RoastButtonBrush)
-            .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
+            .clickable(enabled = enabled, role = Role.Button, onClick = debouncedClick),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -292,6 +279,7 @@ internal fun RoastPrimaryButton(
 
 @Composable
 internal fun RoastStopButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val debouncedClick = com.example.promptlab.core.ui.rememberDebouncedClick(onClick = onClick)
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -299,7 +287,7 @@ internal fun RoastStopButton(onClick: () -> Unit, modifier: Modifier = Modifier)
             .clip(CircleShape)
             .background(RoastColors.Background)
             .border(2.dp, RoastAccentBrush, CircleShape)
-            .clickable(role = Role.Button, onClick = onClick),
+            .clickable(role = Role.Button, onClick = debouncedClick),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {

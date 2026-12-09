@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -23,6 +22,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.promptlab.R
+import com.example.promptlab.core.ui.PromptLabTopBar
+import com.example.promptlab.core.ui.rememberDebouncedClick
 import com.example.promptlab.interview.domain.TOTAL_QUESTIONS
 import com.example.promptlab.interview.domain.Usage
 import com.example.promptlab.ui.theme.AccentGradient
@@ -35,30 +36,12 @@ fun SimpleTopBar(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .statusBarsPadding()
-            .padding(vertical = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        IconButton(
-            onClick = onBack,
-            modifier = Modifier.size(48.dp),
-        ) {
-            Icon(
-                imageVector = ArrowBackIcon,
-                contentDescription = stringResource(R.string.interview_back),
-                tint = MaterialTheme.colorScheme.onSurface,
-            )
-        }
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onSurface,
-        )
-    }
+    val debouncedBack = rememberDebouncedClick(onClick = onBack)
+    PromptLabTopBar(
+        title = title,
+        onBack = debouncedBack,
+        modifier = modifier,
+    )
 }
 
 @Composable
@@ -70,10 +53,10 @@ fun InterviewHeader(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val debouncedBack = rememberDebouncedClick(onClick = onBack)
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .statusBarsPadding()
             .padding(vertical = 4.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -87,7 +70,7 @@ fun InterviewHeader(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 IconButton(
-                    onClick = onBack,
+                    onClick = debouncedBack,
                     modifier = Modifier.size(48.dp),
                 ) {
                     Icon(
@@ -128,13 +111,13 @@ fun InterviewHeader(
         ) {
             for (step in 1..TOTAL_QUESTIONS) {
                 val isCompleted = step <= answerNumber
-                val modifier = Modifier
+                val stepModifier = Modifier
                     .weight(1f)
                     .height(6.dp)
                     .clip(CircleShape)
                 Box(
-                    modifier = if (isCompleted) modifier.background(AccentGradient)
-                    else modifier.background(MaterialTheme.colorScheme.surfaceContainerHigh),
+                    modifier = if (isCompleted) stepModifier.background(AccentGradient)
+                    else stepModifier.background(MaterialTheme.colorScheme.surfaceContainerHigh),
                 )
             }
         }

@@ -1,61 +1,75 @@
 # PromptLab
 
-A small Android app built for #31DaysOfAndroidAI. Type a prompt, see the token count, then watch Gemini's reply stream in with live speed numbers.
+PromptLab is an Android playground app demonstrating modern on-device AI engineering patterns with Gemini and Firebase AI Logic.
+It features streaming prompt playground, interactive sampling controls, code roasting, mock technical interviews, and AI Crorepati quiz games.
+Built with Jetpack Compose, Material 3, Navigation 3, Kotlin Coroutines, and clean architecture without hardcoded API keys.
 
-Kotlin, Jetpack Compose, Material 3, Firebase AI Logic (Gemini Developer API). No API key in the app.
+## Features by Day
 
-## Day 1: tokens and first call
+- **Day 1**: Token counting and Gemini API integration with sealed UI state handling.
+- **Day 2**: Real-time response streaming, TTFT/total time metrics, and streaming cancellation.
+- **Day 3**: Interactive sampling playground (Temperature, Top-K, Top-P) with probability visualization.
+- **Day 4**: Code roasting feature with custom persona styles, code parsing, and structured scoring.
+- **Day 5**: AI-driven mock technical interviewer with question progression and scorecard evaluation.
+- **Day 6**: AI Crorepati quiz game with structured JSON schemas, topic selection, and 50:50 / Ask AI lifelines.
+- **Day 7**: Centralized AI error handling, retry policies, offline checks, debounced interactions, and Firebase App Check.
 
-What I built
-- ChatViewModel with StateFlow
-- Token count shown before the reply
-- UI state: a data class for always-present fields, a sealed ChatResult (Idle, Loading, Success, Error) for exclusive states
+## Architecture
 
-What I learned
-- Models read tokens, not words. Tokens are cost.
-- Same sentence: 11 tokens in English, 14 in Hindi.
-- Firebase AI Logic keeps the API key out of the APK.
-- Model names expire, so they belong in Remote Config.
-- A sealed result type removes impossible UI states.
-- Composables stay stateless. Only the Activity talks to the ViewModel.
+- **Modules**: Single `:app` module with feature-first package organization (`chat`, `sampling`, `roast`, `interview`, `quiz`, `navigation`, `core`).
+- **Layers**:
+  - `ui/`: Stateless Compose UI components and previews.
+  - `viewmodel/`: MVI state management and event handling.
+  - `domain/`: Pure Kotlin business logic, rules, and data classes (no Android or Firebase imports).
+  - `data/`: Firebase AI Logic model calls, parsers, and engines.
+- **Data Layer Isolation**: Firebase dependencies live strictly inside `data/`; `domain/` and `ui/` never import Firebase types.
+- **Shared Layer (`core/ai`)**: Centralized error mapping (`toAiError`), retry loops with exponential backoff and jitter (`withRetry`), network monitoring, and timeout enforcement.
 
-## Day 2: streaming
+## AI Engineering Notes
 
-What I built
-- generateContentStream(), so the reply appears word by word
-- TTFT (time to first token) and total time, measured with TimeSource.Monotonic
-- A Stop button that keeps the partial reply
-- Token count runs in parallel, so it does not delay the first word
-- Start screen with suggestion chips (one tap sends the prompt)
+- **JSON Schema + Validation (Day 6)**: Enforces structured outputs using Gemini `responseSchema` with fallback retries and domain rule validation (`QuestionRules`).
+- **Retry Policy**: 3 retry attempts with 1s initial delay and 2s subsequent delay plus random jitter.
+- **Timeout Limits**: 30s timeout on standard AI model calls; 45s deadline for full quiz generation batch requests.
+- **Offline Pre-Check**: Fast failure before network requests via `AndroidNetworkMonitor`.
+- **Firebase App Check**: Configured with `DebugAppCheckProviderFactory` in debug and `PlayIntegrityAppCheckProviderFactory` in release, running in monitoring mode (not enforced).
 
-What I learned
-- Users judge an AI feature by how fast the first word appears.
-- TTFT stayed about the same for short and long answers (about 2.4 s vs 2.6 s).
-- Total time grew with answer length (about 2.5 s vs 4.6 s). So streaming helps long answers the most.
-- I guessed the wait was "thinking" time. Thinking tokens were 0. The data proved me wrong.
-- The first call after launch was slow (7 to 10 s). Later calls took 2 to 3 s. Cause not confirmed.
-- Always rethrow CancellationException, so Stop works.
-
-Results (real phone, 2 runs each, small sample)
-
-| Prompt | TTFT | Total | Reply tokens |
-|---|---|---|---|
-| One line | 2.7 s / 2.2 s | 2.8 s / 2.2 s | 36 / 26 |
-| 300-word story | 3.1 s / 2.2 s | 5.2 s / 4.1 s | 403 / 412 |
-
-## Run it
+## Setup
 
 1. Create a Firebase project and register package `com.example.promptlab`.
-2. Turn on Firebase AI Logic with the Gemini Developer API.
-3. Put `google-services.json` in `app/` (not in this repo).
-4. Build and run.
+2. Enable Firebase AI Logic with the Gemini Developer API in Firebase Console.
+3. Place `google-services.json` inside the `app/` directory.
+4. App Check Debug Token: Obtain the debug token from Logcat (`APPCHECK | token=...`) on first launch and register it under Firebase Console -> App Check.
 
-## Structure
+### Gradle Commands (PowerShell)
 
+```powershell
+.\gradlew.bat assembleDebug
+.\gradlew.bat :app:compileDebugKotlin
+.\gradlew.bat :app:testDebugUnitTest
 ```
-com.example.promptlab/
-├── MainActivity.kt
-└── ui/
-    ├── chat/   (ChatUiState, ChatViewModel, ChatScreen)
-    └── theme/  (colors, type, icons)
+
+## Testing
+
+Run unit tests across all features:
+
+```powershell
+.\gradlew.bat :app:testDebugUnitTest
 ```
+
+Includes 166 unit tests covering domain rules, ViewModels, parsers, and error mapping.
+
+## Known Issues
+
+- Wrong model name shows a generic message
+- Some quiz questions can be loosely worded
+- Chat long reply (30 s or more) timeout is not tested
+- App Check is not enforced and Play Integrity is not registered yet
+- Open cleanup list (footer font size, 3 missing quiz ViewModel tests, own message for UnsupportedUserLocation)
+
+## Screenshots
+
+- ![Chat Screen](docs/screenshots/chat.png)
+- ![Sampling Playground](docs/screenshots/sampling.png)
+- ![Code Roast](docs/screenshots/roast.png)
+- ![Mock Interview](docs/screenshots/interview.png)
+- ![AI Crorepati Quiz](docs/screenshots/quiz.png)

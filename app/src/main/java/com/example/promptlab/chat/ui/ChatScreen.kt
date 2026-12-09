@@ -9,14 +9,15 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -25,9 +26,10 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -37,23 +39,31 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.promptlab.R
+import com.example.promptlab.core.ui.PromptLabTopBarCustom
+import com.example.promptlab.core.ui.rememberDebouncedClick
+import com.example.promptlab.quiz.ui.components.QuizErrorContent
 import com.example.promptlab.ui.theme.AccentGradient
 import com.example.promptlab.ui.theme.ArrowUpIcon
 import com.example.promptlab.ui.theme.ArrowUpRightIcon
 import com.example.promptlab.ui.theme.BoltIcon
 import com.example.promptlab.ui.theme.EditNoteIcon
-import com.example.promptlab.ui.theme.ErrorIcon
-import com.example.promptlab.ui.theme.ErrorTint
+import com.example.promptlab.ui.theme.EmeraldGreen
 import com.example.promptlab.ui.theme.IndigoAccent
 import com.example.promptlab.ui.theme.MenuIcon
 import com.example.promptlab.ui.theme.PromptLabTheme
@@ -64,90 +74,89 @@ import com.example.promptlab.ui.theme.TranslateIcon
 
 private val CardShape = RoundedCornerShape(28.dp)
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ChatScreen(
     state: ChatUiState,
     onPromptChange: (String) -> Unit,
     onSend: () -> Unit,
+    onRetry: () -> Unit,
+    onNewChat: () -> Unit,
     onStop: () -> Unit,
     onSuggestionClick: (String) -> Unit,
     onMenuClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val canSend = !state.isStreaming && state.prompt.isNotBlank()
+    val debouncedMenu = rememberDebouncedClick(onClick = onMenuClick)
+    val debouncedSend = rememberDebouncedClick(onClick = onSend)
+    val debouncedStop = rememberDebouncedClick(onClick = onStop)
 
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .statusBarsPadding()
-            .navigationBarsPadding()
-            .imePadding()
-            .padding(horizontal = 20.dp, vertical = 12.dp)
-    ) {
-        BrandHeader(onMenuClick = onMenuClick)
-
+    Scaffold(
+        modifier = modifier,
+        containerColor = MaterialTheme.colorScheme.background,
+        topBar = {
+            PromptLabTopBarCustom(
+                onBack = debouncedMenu,
+                navigationIcon = MenuIcon,
+                navigationContentDescription = stringResource(R.string.drawer_menu_content_desc),
+                titleContent = {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(36.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(AccentGradient),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = SparkIcon,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+                        Text(
+                            text = stringResource(R.string.app_name),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
+                }
+            )
+        },
+        bottomBar = {
+            PromptInputBar(
+                value = state.prompt,
+                onValueChange = onPromptChange,
+                onSend = debouncedSend,
+                onStop = debouncedStop,
+                isStreaming = state.isStreaming,
+                canSend = canSend
+            )
+        }
+    ) { innerPadding ->
         Box(
             modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth()
+                .fillMaxSize()
+                .padding(innerPadding)
+                .padding(horizontal = 20.dp, vertical = 12.dp)
         ) {
             if (state.result is ChatResult.Idle) {
                 IdleContent(
                     onSuggestionClick = onSuggestionClick
                 )
             } else {
-                ResultContent(state)
+                ResultContent(
+                    state = state,
+                    onRetry = onRetry,
+                    onNewChat = onNewChat
+                )
             }
         }
-
-        PromptInputBar(
-            value = state.prompt,
-            onValueChange = onPromptChange,
-            onSend = onSend,
-            onStop = onStop,
-            isStreaming = state.isStreaming,
-            canSend = canSend
-        )
-    }
-}
-
-@Composable
-private fun BrandHeader(onMenuClick: () -> Unit) {
-    Row(
-        modifier = Modifier.padding(vertical = 16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        IconButton(
-            onClick = onMenuClick,
-            modifier = Modifier.size(48.dp)
-        ) {
-            Icon(
-                imageVector = MenuIcon,
-                contentDescription = stringResource(R.string.drawer_menu_content_desc),
-                tint = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.size(24.dp)
-            )
-        }
-        Box(
-            modifier = Modifier
-                .size(36.dp)
-                .clip(RoundedCornerShape(12.dp))
-                .background(AccentGradient),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = SparkIcon,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                modifier = Modifier.size(20.dp)
-            )
-        }
-        Text(
-            text = "PromptLab",
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onSurface
-        )
     }
 }
 
@@ -195,19 +204,114 @@ private fun IdleContent(
             verticalArrangement = Arrangement.spacedBy(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text(
-                text = "What do you want to ask?",
-                style = MaterialTheme.typography.headlineMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-                textAlign = TextAlign.Center
-            )
+            // Spacer to keep top 100dp glow aura inside scroll viewport bounds
+            Spacer(modifier = Modifier.height(60.dp))
+
+            // Centered Hero Block
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .graphicsLayer { clip = false },
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                // 72px Rounded-Square Logo Mark with Soft Indigo Glow
+                Box(
+                    modifier = Modifier
+                        .size(72.dp)
+                        .graphicsLayer { clip = false }
+                        .drawBehind {
+                            val glowRadius = 120.dp.toPx()
+                            drawCircle(
+                                brush = Brush.radialGradient(
+                                    colors = listOf(
+                                        IndigoAccent.copy(alpha = 0.2f),
+                                        IndigoAccent.copy(alpha = 0.15f),
+                                        Color.Transparent
+                                    ),
+                                    center = center,
+                                    radius = glowRadius
+                                ),
+                                radius = glowRadius,
+                                center = center
+                            )
+                        }
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(AccentGradient),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = SparkIcon,
+                        contentDescription = null,
+                        tint = Color.White,
+                        modifier = Modifier.size(36.dp)
+                    )
+                }
+
+                // Single-Line Greeting & Subtitle
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Text(
+                        text = stringResource(R.string.chat_idle_heading),
+                        style = MaterialTheme.typography.headlineMedium.copy(
+                            fontSize = 24.sp,
+                            lineHeight = 32.sp,
+                            letterSpacing = (-0.3).sp,
+                            fontWeight = FontWeight.SemiBold
+                        ),
+                        color = MaterialTheme.colorScheme.onSurface,
+                        textAlign = TextAlign.Center
+                    )
+                    Text(
+                        text = stringResource(R.string.chat_idle_subtitle),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center
+                    )
+                }
+
+                // Gemini Flash Model Pill
+                Row(
+                    modifier = Modifier
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.4f))
+                        .border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.2f), CircleShape)
+                        .padding(horizontal = 12.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(8.dp)
+                            .clip(CircleShape)
+                            .background(EmeraldGreen)
+                    )
+                    Text(
+                        text = stringResource(R.string.model_gemini_flash),
+                        style = TokenTextStyle,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
+            }
+
+            // Suggestion Chips
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 suggestions.forEach { suggestion ->
+                    val labelText = when (suggestion.prompt) {
+                        "Explain what a token is, in one sentence." -> stringResource(R.string.suggestion_token_explanation)
+                        "Explain what a token is, in one sentence. Then say the same in Hindi." -> stringResource(R.string.suggestion_bilingual)
+                        "Write a 300-word story about a cat." -> stringResource(R.string.suggestion_story)
+                        "What is cache locality, in one line?" -> stringResource(R.string.suggestion_cache_locality)
+                        else -> suggestion.label
+                    }
                     SuggestionRow(
                         suggestion = suggestion,
+                        label = labelText,
                         onClick = { onSuggestionClick(suggestion.prompt) }
                     )
                 }
@@ -219,17 +323,19 @@ private fun IdleContent(
 @Composable
 private fun SuggestionRow(
     suggestion: Suggestion,
+    label: String,
     onClick: () -> Unit
 ) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val primary = MaterialTheme.colorScheme.primary
+    val debouncedClick = rememberDebouncedClick(onClick = onClick)
 
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 48.dp)
-            .clip(RoundedCornerShape(20.dp))
+            .clip(RoundedCornerShape(16.dp))
             .background(
                 if (pressed) MaterialTheme.colorScheme.surfaceContainerHigh
                 else MaterialTheme.colorScheme.surfaceContainer
@@ -238,13 +344,13 @@ private fun SuggestionRow(
                 1.dp,
                 if (pressed) primary.copy(alpha = 0.6f)
                 else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
-                RoundedCornerShape(20.dp)
+                RoundedCornerShape(16.dp)
             )
             .clickable(
                 interactionSource = interaction,
                 indication = null,
                 role = Role.Button,
-                onClick = onClick
+                onClick = debouncedClick
             )
             .padding(horizontal = 16.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -257,7 +363,7 @@ private fun SuggestionRow(
             modifier = Modifier.size(20.dp)
         )
         Text(
-            text = suggestion.label,
+            text = label,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.weight(1f)
@@ -272,10 +378,13 @@ private fun SuggestionRow(
 }
 
 @Composable
-private fun ResultContent(state: ChatUiState) {
+private fun ResultContent(
+    state: ChatUiState,
+    onRetry: () -> Unit,
+    onNewChat: () -> Unit
+) {
     val scrollState = rememberScrollState()
 
-    // Keep the newest text in view as it streams in.
     val resultText = (state.result as? ChatResult.Success)?.reply.orEmpty()
     LaunchedEffect(resultText.length) {
         if (resultText.isNotEmpty()) scrollState.scrollTo(scrollState.maxValue)
@@ -287,7 +396,6 @@ private fun ResultContent(state: ChatUiState) {
             .verticalScroll(scrollState),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        // User prompt bubble
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.End
@@ -307,7 +415,6 @@ private fun ResultContent(state: ChatUiState) {
             }
         }
 
-        // AI response bubble or loading/error
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.Start
@@ -338,20 +445,20 @@ private fun ResultContent(state: ChatUiState) {
                         }
                     }
                     is ChatResult.Error -> {
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Icon(
-                                imageVector = ErrorIcon,
-                                contentDescription = null,
-                                tint = ErrorTint,
-                                modifier = Modifier.size(20.dp)
-                            )
-                            Text(
-                                text = res.message,
-                                style = MaterialTheme.typography.bodyLarge,
-                                color = MaterialTheme.colorScheme.onErrorContainer
+                        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                            if (!res.partialReply.isNullOrEmpty()) {
+                                SelectionContainer {
+                                    Text(
+                                        text = res.partialReply,
+                                        style = MaterialTheme.typography.bodyLarge,
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+                                }
+                            }
+                            QuizErrorContent(
+                                error = res.error,
+                                onRetry = onRetry,
+                                onChangeTopic = onNewChat,
                             )
                         }
                     }
@@ -360,7 +467,6 @@ private fun ResultContent(state: ChatUiState) {
             }
         }
 
-        // Metadata footer (tokens, timing)
         if (state.totalMs != null || state.tokenCount != null) {
             Row(
                 modifier = Modifier
@@ -406,6 +512,9 @@ private fun PromptInputBar(
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .navigationBarsPadding()
+            .imePadding()
+            .padding(horizontal = 20.dp, vertical = 12.dp)
             .shadow(16.dp, CircleShape, ambientColor = glow, spotColor = glow)
             .background(MaterialTheme.colorScheme.surfaceContainerHigh, CircleShape)
             .border(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f), CircleShape)
@@ -432,7 +541,7 @@ private fun PromptInputBar(
                 Box(contentAlignment = Alignment.CenterStart) {
                     if (value.isEmpty()) {
                         Text(
-                            text = "Ask Gemini...",
+                            text = stringResource(R.string.chat_input_hint),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -498,6 +607,8 @@ private fun ChatScreenIdlePreview() {
             state = ChatUiState(),
             onPromptChange = {},
             onSend = {},
+            onRetry = {},
+            onNewChat = {},
             onStop = {},
             onSuggestionClick = {},
             onMenuClick = {}

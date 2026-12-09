@@ -146,4 +146,13 @@
     <string name="ai_error_stopped">Content generation was stopped.</string>
     <string name="ai_error_setup">AI service is not configured or available.</string>
     <string name="ai_error_unknown">Something went wrong. Please try again.</string>
+
+    <string name="chat_idle_heading">What do you want to ask?</string>
+    <string name="chat_idle_subtitle">Ask anything. See tokens and speed live.</string>
+    <string name="model_gemini_flash">Gemini Flash</string>
+    <string name="suggestion_token_explanation">Explain what a token is, in one sentence</string>
+    <string name="suggestion_bilingual">Same question in English and Hindi</string>
+    <string name="suggestion_story">Write a 300-word story about a cat</string>
+    <string name="suggestion_cache_locality">What is cache locality, in one line?</string>
+    <string name="chat_input_hint">Ask Gemini...</string>
 </resources>

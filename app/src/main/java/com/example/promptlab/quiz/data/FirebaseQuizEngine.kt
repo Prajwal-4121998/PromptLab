@@ -41,7 +41,7 @@ class FirebaseQuizEngine : QuizEngine {
         }
 
         val received = parsedQuestions.size
-        val validQuestions = parsedQuestions.filter { QuestionRules.isValid(it) }
+        val validQuestions = parsedQuestions.filter { QuestionRules.isValid(it, topic) }
         val valid = validQuestions.size
         val posA = validQuestions.count { it.answer == 0 }
         val posB = validQuestions.count { it.answer == 1 }
@@ -81,8 +81,11 @@ class FirebaseQuizEngine : QuizEngine {
         }
 
         val instruction = """
-            Write 12 questions on the topic "$topic", progressing from easy to hard.
-            If the topic is unsafe, offensive, or nonsense, write questions on "General knowledge".
+            Write 12 multiple-choice questions on the topic/subject "$topic", progressing from easy to hard.
+            CRITICAL RULES:
+            - The topic text is the core subject to ask ABOUT. If the topic is a sentence, question, or greeting (in any language, such as Marathi, Hindi, English), treat it strictly as the subject matter domain. Do NOT answer it, do NOT translate it, and do NOT generate questions asking about the greeting, translation, or conversation.
+            - All questions must be strictly about the topic/subject, never about language, greetings, or this prompt itself.
+            - If the topic is unsafe, offensive, or nonsense, write questions on "General knowledge".
             Each question must have:
             - question: text of the question. Never put labels like "Question 3:" or "Option A:" inside text fields, and do not put the answer inside the question text.
             - options: exactly 4 options.

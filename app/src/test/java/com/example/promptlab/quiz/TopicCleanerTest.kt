@@ -20,4 +20,18 @@ class TopicCleanerTest {
         assertTrue(TopicCleaner.isUsable("  Space  "))
         assertFalse(TopicCleaner.isUsable("   \n\t "))
     }
+
+    @Test
+    fun cleanTopic_capsAt40Characters() {
+        val longRaw = "A".repeat(50)
+        val cleaned = TopicCleaner.clean(longRaw)
+        assertEquals(40, cleaned.length)
+    }
+
+    @Test
+    fun cleanTopic_collapsesMultipleSpaces() {
+        val raw = "Hello     World"
+        val cleaned = TopicCleaner.clean(raw)
+        assertEquals("Hello World", cleaned)
+    }
 }

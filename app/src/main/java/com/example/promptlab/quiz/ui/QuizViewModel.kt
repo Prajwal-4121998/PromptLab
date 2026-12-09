@@ -76,9 +76,9 @@ class QuizViewModel(
     }
 
     private fun onTopicTyped(raw: String) {
-        val cleaned = TopicCleaner.clean(raw)
+        val capped = raw.take(40)
         topicSource = TopicSource.TYPED
-        _uiState.update { it.copy(topicText = cleaned, isFromInterview = false) }
+        _uiState.update { it.copy(topicText = capped, isFromInterview = false) }
     }
 
     private fun onTopicSelected(raw: String) {
